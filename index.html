@@ -47,8 +47,7 @@ button,.filebtn{border:1px solid #2e5366;background:#123040;color:#dffaff;paddin
 <script>
 let workouts=[], heartRates=[];
 let dashboardPassword = '';
-const API_BASE = window.location.origin;
-const $=id=>document.getElementById(id);
+const API_BASE = 'https://scuba-rowing-api.onrender.com';const $=id=>document.getElementById(id);
 function num(v){if(v==null)return 0;return Number(String(v).replace(/[^\d.:-]/g,''))||0}
 function timeFmt(sec){if(!sec)return '—';let m=Math.floor(sec/60),s=Math.round(sec%60);return `${m}:${String(s).padStart(2,'0')}`}
 function paceFmt(sec,dist){return dist?timeFmt(sec*500/dist):'—'}
