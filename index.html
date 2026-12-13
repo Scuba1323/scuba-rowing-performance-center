@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scuba Rowing Performance Center</title>
+<style>
+:root{--bg:#090d13;--panel:#111a25;--panel2:#162231;--line:#263648;--text:#eef4fb;--muted:#8ea1b5;--cyan:#45d6e8;--lime:#a6e36f;--orange:#ffad5c;--red:#ff6e73}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% -10%,#183044 0,transparent 45%),var(--bg);color:var(--text);font:15px/1.45 Inter,Segoe UI,Arial,sans-serif}
+.wrap{max-width:1400px;margin:auto;padding:26px 22px 50px}.top{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:13px}.mark{width:48px;height:48px;border-radius:14px;background:linear-gradient(145deg,#45d6e8,#267e9e);display:grid;place-items:center;color:#061018;font-weight:900;font-size:22px;box-shadow:0 8px 30px #45d6e833}
+h1{font-size:clamp(22px,3vw,32px);letter-spacing:.04em;margin:0}.sub{color:var(--muted);font-size:12px;letter-spacing:.16em;text-transform:uppercase}
+.topright{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.pill{border:1px solid var(--line);border-radius:999px;padding:8px 12px;color:var(--muted);font-size:12px}.pill b{color:var(--orange)}
+button,.filebtn{border:1px solid #2e5366;background:#123040;color:#dffaff;padding:10px 14px;border-radius:10px;font-weight:650;cursor:pointer}button:hover,.filebtn:hover{background:#19485c}
+.grid{display:grid;gap:14px}.kpis{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:14px}.panel{background:linear-gradient(150deg,#131e2a,#0f1721);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 12px 30px #0003}
+.kpi .label{font-size:11px;color:var(--muted);letter-spacing:.13em;text-transform:uppercase}.kpi .value{font-size:clamp(24px,3vw,34px);font-weight:750;margin:7px 0 3px}.kpi .hint{font-size:12px;color:var(--muted)}
+.main{grid-template-columns:1.5fr 1fr;margin-bottom:14px}.panelhead{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:15px}.panel h2{font-size:14px;text-transform:uppercase;letter-spacing:.12em;margin:0}.tag{font-size:11px;color:var(--cyan);border:1px solid #235362;padding:4px 8px;border-radius:999px}
+.chart{height:230px;position:relative}.chart svg{width:100%;height:100%;overflow:visible}.gridline{stroke:#263648;stroke-width:1}.axis{fill:#7890a6;font-size:10px}.line{fill:none;stroke:var(--cyan);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.area{fill:url(#fade)}.dot{fill:var(--cyan);stroke:#0c1720;stroke-width:3}
+.zones{display:grid;gap:12px}.zone{display:grid;grid-template-columns:58px 1fr 42px;gap:10px;align-items:center;font-size:12px}.bar{height:9px;border-radius:9px;background:#243445;overflow:hidden}.fill{height:100%;border-radius:9px;background:var(--cyan)}.zone:nth-child(2) .fill{background:#69c9a6}.zone:nth-child(3) .fill{background:#a6e36f}.zone:nth-child(4) .fill{background:#ffad5c}.zone:nth-child(5) .fill{background:#ff6e73}
+.lower{grid-template-columns:1.25fr .75fr}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:12px}th{text-align:left;color:var(--muted);font-weight:600;padding:10px;border-bottom:1px solid var(--line)}td{padding:12px 10px;border-bottom:1px solid #1e2c3a}.empty{text-align:center;color:var(--muted);padding:28px 10px}.connect{display:grid;gap:12px}.source{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px;border:1px solid var(--line);border-radius:12px;background:#0e1721}.source strong{display:block;font-size:13px}.source small{color:var(--muted)}.status{font-size:11px;color:var(--orange)}.actions{display:flex;gap:8px;flex-wrap:wrap}.note{font-size:11px;color:var(--muted);margin-top:14px}.importrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.filebtn input{display:none}.footer{color:#71869a;font-size:11px;text-align:center;margin-top:22px}
+@media(max-width:850px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.main,.lower{grid-template-columns:1fr}}
+@media(max-width:480px){.wrap{padding:16px 12px 35px}.panel{padding:14px}.kpis{gap:9px}.kpi .value{font-size:25px}.topright{width:100%}.topright button{flex:1}}
+</style></head>
+<body><div class="wrap">
+<header class="top"><div class="brand"><div class="mark">W</div><div><div class="sub">Performance lab / rowing analytics</div><h1>SCUBA ROWING PERFORMANCE CENTER</h1></div></div>
+<div class="topright"><span class="pill">SYSTEM <b>PREVIEW MODE</b></span><button id="refresh">Refresh view</button></div></header>
+<section class="grid kpis">
+<div class="panel kpi"><div class="label">Total distance</div><div class="value" id="distance">—</div><div class="hint">Across imported workouts</div></div>
+<div class="panel kpi"><div class="label">Average pace</div><div class="value" id="pace">—</div><div class="hint">Per 500 meters</div></div>
+<div class="panel kpi"><div class="label">Average heart rate</div><div class="value" id="hr">—</div><div class="hint">From imported HR samples</div></div>
+<div class="panel kpi"><div class="label">Total time rowed</div><div class="value" id="time">—</div><div class="hint">Across imported workouts</div></div>
+</section>
+<section class="grid main">
+<div class="panel"><div class="panelhead"><h2>Performance trend</h2><span class="tag">PACE / 500M</span></div><div class="chart" id="trend"><div class="empty">Import Concept2 workout CSV data to plot your pace trend.</div></div></div>
+<div class="panel"><div class="panelhead"><h2>Heart-rate zones</h2><span class="tag">TIME IN ZONE</span></div><div class="zones" id="zones"><div class="empty">Heart-rate zone data will appear when available.</div></div><p class="note">Zone boundaries should be configured from your personal training settings; this preview does not guess them.</p></div>
+</section>
+<section class="grid lower">
+<div class="panel"><div class="panelhead"><h2>Recent sessions</h2><span class="tag" id="count">0 WORKOUTS</span></div><div class="tablewrap"><table><thead><tr><th>DATE</th><th>DISTANCE</th><th>TIME</th><th>PACE / 500M</th><th>AVG HR</th></tr></thead><tbody id="rows"><tr><td colspan="5" class="empty">No workout data imported yet.</td></tr></tbody></table></div></div>
+<div class="panel"><div class="panelhead"><h2>Data connections</h2><span class="tag">SETUP</span></div><div class="connect">
+<div class="source"><div><strong>Concept2 Logbook</strong><small>Workout history, splits, watts, stroke rate</small></div><span class="status" id="c2status">NOT CONNECTED</span></div>
+<div class="source"><div><strong>Galaxy Watch / Samsung Health</strong><small>Exercise HR, recovery, sleep (where shared)</small></div><span class="status" id="hrstatus">NOT CONNECTED</span></div>
+<div class="importrow"><label class="filebtn">Import Concept2 CSV<input id="c2file" type="file" accept=".csv,text/csv"></label><label class="filebtn">Import HR CSV<input id="hrfile" type="file" accept=".csv,text/csv"></label></div>
+<button id="clear" style="background:#291b20;border-color:#61313b">Clear imported data</button>
+</div><p class="note">This is a responsive dashboard prototype. CSV imports are processed in this browser only. Secure server sync and the Android Health Connect companion are not configured yet.</p></div>
+</section>
+<div class="footer">SCUBA ROWING PERFORMANCE CENTER · PRIVATE FITNESS DATA · LOCAL PREVIEW</div>
+</div>
+<script>
+let workouts=[], heartRates=[];
+const $=id=>document.getElementById(id);
+function num(v){if(v==null)return 0;return Number(String(v).replace(/[^\d.:-]/g,''))||0}
+function timeFmt(sec){if(!sec)return '—';let m=Math.floor(sec/60),s=Math.round(sec%60);return `${m}:${String(s).padStart(2,'0')}`}
+function paceFmt(sec,dist){return dist?timeFmt(sec*500/dist):'—'}
+function parseCSV(t){let lines=t.trim().split(/\r?\n/);if(lines.length<2)return[];let parse=l=>l.split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/).map(x=>x.trim().replace(/^"|"$/g,''));let h=parse(lines[0]).map(x=>x.toLowerCase());return lines.slice(1).map(l=>{let a=parse(l),o={};h.forEach((k,i)=>o[k]=a[i]);return o})}
+function pick(o,keys){for(let k of keys){let key=Object.keys(o).find(x=>x.toLowerCase().replace(/[\s_-]/g,'')===k.replace(/[\s_-]/g,''));if(key&&o[key]!==''&&o[key]!=null)return o[key]}return null}
+function ingestC2(rows){for(let r of rows){let d=num(pick(r,['distance','meters','workout distance']));let sec=num(pick(r,['time','time seconds','duration']));if(sec>10000)sec/=1000;if(!d||!sec)continue;workouts.push({date:pick(r,['date','workout date','start time'])||'Imported',distance:d,time:sec,hr:num(pick(r,['average heart rate','avg hr','heartrate','hr']))||null})}workouts.sort((a,b)=>String(a.date).localeCompare(String(b.date)));render()}
+function ingestHR(rows){for(let r of rows){let v=num(pick(r,['heart rate','bpm','hr','beats per minute']));if(v)heartRates.push(v)}render()}
+function render(){let dist=workouts.reduce((s,w)=>s+w.distance,0),sec=workouts.reduce((s,w)=>s+w.time,0);$('distance').textContent=dist?`${(dist/1000).toFixed(1)} km`:'—';$('time').textContent=sec?`${(sec/3600).toFixed(1)} hrs`:'—';$('pace').textContent=dist?paceFmt(sec,dist):'—';let hrs=workouts.map(w=>w.hr).filter(Boolean).concat(heartRates);$('hr').textContent=hrs.length?`${Math.round(hrs.reduce((a,b)=>a+b,0)/hrs.length)} bpm`:'—';$('count').textContent=`${workouts.length} WORKOUTS`;
+$('rows').innerHTML=workouts.length?workouts.slice().reverse().slice(0,12).map(w=>`<tr><td>${esc(w.date)}</td><td>${w.distance.toLocaleString()} m</td><td>${timeFmt(w.time)}</td><td>${paceFmt(w.time,w.distance)}</td><td>${w.hr?Math.round(w.hr)+' bpm':'—'}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">No workout data imported yet.</td></tr>';
+drawTrend();$('zones').innerHTML=heartRates.length?'<div class="empty">Heart-rate samples imported. Zone breakdown requires timestamps and configured zone thresholds.</div>':'<div class="empty">Heart-rate zone data will appear when available.</div>'}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function drawTrend(){let a=workouts.slice(-12);if(a.length<2){$('trend').innerHTML='<div class="empty">Import at least two workouts to plot your pace trend.</div>';return}let vals=a.map(w=>w.time*500/w.distance),min=Math.min(...vals)-5,max=Math.max(...vals)+5;if(max===min)max=min+1;let pts=vals.map((v,i)=>[30+i* (540/(vals.length-1)),190-(v-min)/(max-min)*150]);let path=pts.map((p,i)=>(i?'L':'M')+p[0]+','+p[1]).join(' ');$('trend').innerHTML=`<svg viewBox="0 0 600 230" preserveAspectRatio="none"><defs><linearGradient id="fade" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#45d6e8" stop-opacity=".24"/><stop offset="1" stop-color="#45d6e8" stop-opacity="0"/></linearGradient></defs>${[40,90,140,190].map(y=>`<line class="gridline" x1="25" y1="${y}" x2="580" y2="${y}"/>`).join('')}<path class="area" d="${path} L${pts.at(-1)[0]},195 L${pts[0][0]},195 Z"/><path class="line" d="${path}"/>${pts.map(p=>`<circle class="dot" cx="${p[0]}" cy="${p[1]}" r="5"/>`).join('')}<text class="axis" x="28" y="218">OLDER</text><text class="axis" x="540" y="218">NEWER</text></svg>`}
+$('c2file').addEventListener('change',async e=>{if(e.target.files[0])ingestC2(parseCSV(await e.target.files[0].text()))});
+$('hrfile').addEventListener('change',async e=>{if(e.target.files[0])ingestHR(parseCSV(await e.target.files[0].text()))});
+$('refresh').onclick=render;$('clear').onclick=()=>{workouts=[];heartRates=[];render()};
+render();
+</script></body></html>
