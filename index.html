@@ -22,30 +22,32 @@ button,.filebtn{border:1px solid #2e5366;background:#123040;color:#dffaff;paddin
 </style></head>
 <body><div class="wrap">
 <header class="top"><div class="brand"><div class="mark">W</div><div><div class="sub">Performance lab / rowing analytics</div><h1>SCUBA ROWING PERFORMANCE CENTER</h1></div></div>
-<div class="topright"><span class="pill">SYSTEM <b>PREVIEW MODE</b></span><button id="refresh">Refresh view</button></div></header>
+<div class="topright"><span class="pill" id="systemStatus">SYSTEM <b>CONNECTING…</b></span><button id="refresh">Refresh view</button></div></header>
 <section class="grid kpis">
-<div class="panel kpi"><div class="label">Total distance</div><div class="value" id="distance">—</div><div class="hint">Across imported workouts</div></div>
+<div class="panel kpi"><div class="label">Total distance</div><div class="value" id="distance">—</div><div class="hint">Across Concept2 Logbook workouts</div></div>
 <div class="panel kpi"><div class="label">Average pace</div><div class="value" id="pace">—</div><div class="hint">Per 500 meters</div></div>
-<div class="panel kpi"><div class="label">Average heart rate</div><div class="value" id="hr">—</div><div class="hint">From imported HR samples</div></div>
-<div class="panel kpi"><div class="label">Total time rowed</div><div class="value" id="time">—</div><div class="hint">Across imported workouts</div></div>
+<div class="panel kpi"><div class="label">Average heart rate</div><div class="value" id="hr">—</div><div class="hint">From available workout HR data</div></div>
+<div class="panel kpi"><div class="label">Total time rowed</div><div class="value" id="time">—</div><div class="hint">Across Concept2 Logbook workouts</div></div>
 </section>
 <section class="grid main">
-<div class="panel"><div class="panelhead"><h2>Performance trend</h2><span class="tag">PACE / 500M</span></div><div class="chart" id="trend"><div class="empty">Import Concept2 workout CSV data to plot your pace trend.</div></div></div>
+<div class="panel"><div class="panelhead"><h2>Performance trend</h2><span class="tag">PACE / 500M</span></div><div class="chart" id="trend"><div class="empty">Waiting for Concept2 workout history…</div></div></div>
 <div class="panel"><div class="panelhead"><h2>Heart-rate zones</h2><span class="tag">TIME IN ZONE</span></div><div class="zones" id="zones"><div class="empty">Heart-rate zone data will appear when available.</div></div><p class="note">Zone boundaries should be configured from your personal training settings; this preview does not guess them.</p></div>
 </section>
 <section class="grid lower">
 <div class="panel"><div class="panelhead"><h2>Recent sessions</h2><span class="tag" id="count">0 WORKOUTS</span></div><div class="tablewrap"><table><thead><tr><th>DATE</th><th>DISTANCE</th><th>TIME</th><th>PACE / 500M</th><th>AVG HR</th></tr></thead><tbody id="rows"><tr><td colspan="5" class="empty">No workout data imported yet.</td></tr></tbody></table></div></div>
 <div class="panel"><div class="panelhead"><h2>Data connections</h2><span class="tag">SETUP</span></div><div class="connect">
-<div class="source"><div><strong>Concept2 Logbook</strong><small>Workout history, splits, watts, stroke rate</small></div><span class="status" id="c2status">NOT CONNECTED</span></div>
+<div class="source"><div><strong>Concept2 Logbook</strong><small>Workout history, splits, watts, stroke rate</small></div><span class="status" id="c2status">CONNECTING…</span></div>
 <div class="source"><div><strong>Galaxy Watch / Samsung Health</strong><small>Exercise HR, recovery, sleep (where shared)</small></div><span class="status" id="hrstatus">NOT CONNECTED</span></div>
 <div class="importrow"><label class="filebtn">Import Concept2 CSV<input id="c2file" type="file" accept=".csv,text/csv"></label><label class="filebtn">Import HR CSV<input id="hrfile" type="file" accept=".csv,text/csv"></label></div>
 <button id="clear" style="background:#291b20;border-color:#61313b">Clear imported data</button>
-</div><p class="note">This is a responsive dashboard prototype. CSV imports are processed in this browser only. Secure server sync and the Android Health Connect companion are not configured yet.</p></div>
+</div><p class="note">Concept2 workouts load securely from your private server connection. Heart-rate data will appear when the Logbook provides it or an approved HR import is added.</p></div>
 </section>
-<div class="footer">SCUBA ROWING PERFORMANCE CENTER · PRIVATE FITNESS DATA · LOCAL PREVIEW</div>
+<div class="footer">SCUBA ROWING PERFORMANCE CENTER · PRIVATE FITNESS DATA · LIVE CONCEPT2 SYNC</div>
 </div>
 <script>
 let workouts=[], heartRates=[];
+let dashboardPassword = '';
+const API_BASE = window.location.origin;
 const $=id=>document.getElementById(id);
 function num(v){if(v==null)return 0;return Number(String(v).replace(/[^\d.:-]/g,''))||0}
 function timeFmt(sec){if(!sec)return '—';let m=Math.floor(sec/60),s=Math.round(sec%60);return `${m}:${String(s).padStart(2,'0')}`}
@@ -54,6 +56,63 @@ function parseCSV(t){let lines=t.trim().split(/\r?\n/);if(lines.length<2)return[
 function pick(o,keys){for(let k of keys){let key=Object.keys(o).find(x=>x.toLowerCase().replace(/[\s_-]/g,'')===k.replace(/[\s_-]/g,''));if(key&&o[key]!==''&&o[key]!=null)return o[key]}return null}
 function ingestC2(rows){for(let r of rows){let d=num(pick(r,['distance','meters','workout distance']));let sec=num(pick(r,['time','time seconds','duration']));if(sec>10000)sec/=1000;if(!d||!sec)continue;workouts.push({date:pick(r,['date','workout date','start time'])||'Imported',distance:d,time:sec,hr:num(pick(r,['average heart rate','avg hr','heartrate','hr']))||null})}workouts.sort((a,b)=>String(a.date).localeCompare(String(b.date)));render()}
 function ingestHR(rows){for(let r of rows){let v=num(pick(r,['heart rate','bpm','hr','beats per minute']));if(v)heartRates.push(v)}render()}
+function normalizeConcept2Workout(w){
+  const distance = Number(w.distance || w.meters || 0);
+  let seconds = Number(w.time || w.duration || 0);
+  // Concept2 Logbook stores workout time in tenths of a second (e.g. 7283 = 12:08.3).
+  if (seconds) seconds /= 10;
+  if (!seconds && w.time_formatted) {
+    const parts = String(w.time_formatted).split(':').map(Number);
+    seconds = parts.length === 2 ? parts[0]*60+parts[1] : parts.length === 3 ? parts[0]*3600+parts[1]*60+parts[2] : 0;
+  }
+  let hr = null;
+  if (typeof w.heart_rate === 'number') hr = w.heart_rate || null;
+  else if (w.heart_rate && typeof w.heart_rate === 'object') {
+    const candidates = [w.heart_rate.average, w.heart_rate.avg, w.heart_rate.mean];
+    const found = candidates.find(v => Number(v) > 0);
+    if (found) hr = Number(found);
+  }
+  return {date:w.date || w.date_utc || 'Concept2 workout', distance, time:seconds, hr, id:w.id};
+}
+async function loadConcept2(){
+  const status = $('c2status');
+  const system = $('systemStatus');
+  status.textContent = 'CONNECTING…';
+  system.innerHTML = 'SYSTEM <b>CONNECTING…</b>';
+  if (!dashboardPassword) dashboardPassword = window.prompt('Enter your Scuba Rowing dashboard password (the DASHBOARD_PASSWORD you set in Render):') || '';
+  if (!dashboardPassword) {
+    status.textContent = 'PASSWORD REQUIRED';
+    system.innerHTML = 'SYSTEM <b>LOGIN REQUIRED</b>';
+    return;
+  }
+  try {
+    let response = await fetch(`${API_BASE}/api/concept2`, {
+      method:'GET', cache:'no-store',
+      headers:{'X-Dashboard-Password':dashboardPassword}
+    });
+    if (response.status === 401) {
+      dashboardPassword = '';
+      dashboardPassword = window.prompt('That password was not accepted. Enter your Render DASHBOARD_PASSWORD:') || '';
+      if (!dashboardPassword) throw new Error('Dashboard password was not entered.');
+      response = await fetch(`${API_BASE}/api/concept2`, {method:'GET',cache:'no-store',headers:{'X-Dashboard-Password':dashboardPassword}});
+    }
+    const payload = await response.json();
+    if (!response.ok) throw new Error(payload.error || `Server returned ${response.status}`);
+    const incoming = Array.isArray(payload.workouts) ? payload.workouts.map(normalizeConcept2Workout).filter(w=>w.distance>0 && w.time>0) : [];
+    workouts = incoming.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+    status.textContent = `CONNECTED · ${workouts.length} WORKOUT${workouts.length===1?'':'S'}`;
+    status.style.color = 'var(--lime)';
+    system.innerHTML = 'SYSTEM <b style="color:var(--lime)">LIVE DATA</b>';
+    render();
+    if (!workouts.length) throw new Error('The API connected, but no usable rowing workouts were returned.');
+  } catch (error) {
+    status.textContent = 'CONNECTION ERROR';
+    status.style.color = 'var(--red)';
+    system.innerHTML = 'SYSTEM <b style="color:var(--red)">CHECK CONNECTION</b>';
+    $('trend').innerHTML = `<div class="empty">${esc(error.message)}. Use Refresh view to try again.</div>`;
+    console.error('Concept2 dashboard sync failed:', error);
+  }
+}
 function render(){let dist=workouts.reduce((s,w)=>s+w.distance,0),sec=workouts.reduce((s,w)=>s+w.time,0);$('distance').textContent=dist?`${(dist/1000).toFixed(1)} km`:'—';$('time').textContent=sec?`${(sec/3600).toFixed(1)} hrs`:'—';$('pace').textContent=dist?paceFmt(sec,dist):'—';let hrs=workouts.map(w=>w.hr).filter(Boolean).concat(heartRates);$('hr').textContent=hrs.length?`${Math.round(hrs.reduce((a,b)=>a+b,0)/hrs.length)} bpm`:'—';$('count').textContent=`${workouts.length} WORKOUTS`;
 $('rows').innerHTML=workouts.length?workouts.slice().reverse().slice(0,12).map(w=>`<tr><td>${esc(w.date)}</td><td>${w.distance.toLocaleString()} m</td><td>${timeFmt(w.time)}</td><td>${paceFmt(w.time,w.distance)}</td><td>${w.hr?Math.round(w.hr)+' bpm':'—'}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">No workout data imported yet.</td></tr>';
 drawTrend();$('zones').innerHTML=heartRates.length?'<div class="empty">Heart-rate samples imported. Zone breakdown requires timestamps and configured zone thresholds.</div>':'<div class="empty">Heart-rate zone data will appear when available.</div>'}
@@ -61,6 +120,7 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
 function drawTrend(){let a=workouts.slice(-12);if(a.length<2){$('trend').innerHTML='<div class="empty">Import at least two workouts to plot your pace trend.</div>';return}let vals=a.map(w=>w.time*500/w.distance),min=Math.min(...vals)-5,max=Math.max(...vals)+5;if(max===min)max=min+1;let pts=vals.map((v,i)=>[30+i* (540/(vals.length-1)),190-(v-min)/(max-min)*150]);let path=pts.map((p,i)=>(i?'L':'M')+p[0]+','+p[1]).join(' ');$('trend').innerHTML=`<svg viewBox="0 0 600 230" preserveAspectRatio="none"><defs><linearGradient id="fade" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#45d6e8" stop-opacity=".24"/><stop offset="1" stop-color="#45d6e8" stop-opacity="0"/></linearGradient></defs>${[40,90,140,190].map(y=>`<line class="gridline" x1="25" y1="${y}" x2="580" y2="${y}"/>`).join('')}<path class="area" d="${path} L${pts.at(-1)[0]},195 L${pts[0][0]},195 Z"/><path class="line" d="${path}"/>${pts.map(p=>`<circle class="dot" cx="${p[0]}" cy="${p[1]}" r="5"/>`).join('')}<text class="axis" x="28" y="218">OLDER</text><text class="axis" x="540" y="218">NEWER</text></svg>`}
 $('c2file').addEventListener('change',async e=>{if(e.target.files[0])ingestC2(parseCSV(await e.target.files[0].text()))});
 $('hrfile').addEventListener('change',async e=>{if(e.target.files[0])ingestHR(parseCSV(await e.target.files[0].text()))});
-$('refresh').onclick=render;$('clear').onclick=()=>{workouts=[];heartRates=[];render()};
+$('refresh').onclick=loadConcept2;$('clear').onclick=()=>{workouts=[];heartRates=[];render()};
 render();
+loadConcept2();
 </script></body></html>
