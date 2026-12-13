@@ -1,3 +1,4 @@
+```
 <!doctype html>
 <html lang="en">
 <head>
@@ -95,7 +96,15 @@ async function loadConcept2(){
       if (!dashboardPassword) throw new Error('Dashboard password was not entered.');
       response = await fetch(`${API_BASE}/api/concept2`, {method:'GET',cache:'no-store',headers:{'X-Dashboard-Password':dashboardPassword}});
     }
-    const payload = await response.json();
+    const responseText = await response.text();
+    let payload;
+    try {
+      payload = JSON.parse(responseText);
+    } catch {
+      throw new Error(
+        `The API returned non-JSON content (HTTP ${response.status}). Check that API_BASE points to https://scuba-rowing-api.onrender.com and that the Render service is live.`
+      );
+    }
     if (!response.ok) throw new Error(payload.error || `Server returned ${response.status}`);
     const incoming = Array.isArray(payload.workouts) ? payload.workouts.map(normalizeConcept2Workout).filter(w=>w.distance>0 && w.time>0) : [];
     workouts = incoming.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
@@ -123,3 +132,4 @@ $('refresh').onclick=loadConcept2;$('clear').onclick=()=>{workouts=[];heartRates
 render();
 loadConcept2();
 </script></body></html>
+```
